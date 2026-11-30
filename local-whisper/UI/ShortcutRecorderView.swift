@@ -19,7 +19,7 @@ struct ShortcutRecorderView: View {
 
             if appState.hotkeyConfiguration.isConfigured {
                 Button("Clear") {
-                    var config = HotkeyConfiguration(keyCode: 999, modifiers: CGEventFlags(rawValue: 0))
+                    let config = HotkeyConfiguration(keyCode: 999, modifiers: CGEventFlags(rawValue: 0))
                     config.save()
                     appState.hotkeyConfiguration = config
                 }
@@ -61,7 +61,7 @@ struct ShortcutRecorderView: View {
             // For flagsChanged, detect Fn key press
             if event.type == .flagsChanged {
                 if event.modifierFlags.contains(.function) && keyCode == UInt16(kVK_Function) {
-                    var config = HotkeyConfiguration(keyCode: UInt16(kVK_Function), modifiers: CGEventFlags(rawValue: 0))
+                    let config = HotkeyConfiguration(keyCode: UInt16(kVK_Function), modifiers: CGEventFlags(rawValue: 0))
                     config.save()
                     appState.hotkeyConfiguration = config
                     stopListening()
@@ -76,7 +76,7 @@ struct ShortcutRecorderView: View {
                 return nil
             }
 
-            var config = HotkeyConfiguration(keyCode: keyCode, modifiers: relevantModifiers)
+            let config = HotkeyConfiguration(keyCode: keyCode, modifiers: relevantModifiers)
             config.save()
             appState.hotkeyConfiguration = config
             stopListening()
