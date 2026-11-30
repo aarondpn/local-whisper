@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "schedule:monthly"
+  ],
+  "packageRules": [
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "semanticCommitType": "ci",
+      "semanticCommitScope": null
+    },
+    {
+      "matchDepNames": [
+        "mudler/parakeet.cpp"
+      ],
+      "semanticCommitType": "build",
+      "semanticCommitScope": "parakeet"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "parakeet.cpp pin in scripts/build-parakeet.sh",
+      "managerFilePatterns": [
+        "/^scripts/build-parakeet\\.sh$/"
+      ],
+      "matchStrings": [
+        "PARAKEET_REF=\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "mudler/parakeet.cpp",
+      "datasourceTemplate": "github-releases"
+    }
+  ]
+}
