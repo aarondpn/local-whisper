@@ -24,20 +24,29 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Select Xcode
         run: sudo xcode-select -switch /Applications/Xcode_16.app
 
       - name: Resolve version
         id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="${INPUT_VERSION}"
             TAG="v${VERSION}"
           else
             TAG="${GITHUB_REF_NAME}"
             VERSION="${TAG#v}"
+          fi
+          # The version is interpolated into later shell steps and the generated
+          # cask, so reject anything that is not a plain version string.
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.]+)?$'; then
+            echo "::error::Invalid version '$VERSION' (expected e.g. 1.2.3)"
+            exit 1
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -50,7 +59,7 @@ jobs:
 
       - name: Cache parakeet.xcframework
         id: parakeet-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Vendor/parakeet.xcframework
           key: parakeet-${{ steps.parakeet.outputs.ref }}-${{ runner.os }}-${{ hashFiles('scripts/build-parakeet.sh') }}

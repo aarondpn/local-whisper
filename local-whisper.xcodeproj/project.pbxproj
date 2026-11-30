@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		9539D98D2F4BA79E002AFCA6 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9539D98C2F4BA79E002AFCA6 /* WhisperKit */; };
-		9539D98F2F4BA79E002AFCA6 /* whisperkit-cli in Frameworks */ = {isa = PBXBuildFile; productRef = 9539D98E2F4BA79E002AFCA6 /* whisperkit-cli */; };
 		95FA4EE22F4BA79E00C0FFE2 /* parakeet.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95FA4EE12F4BA79E00C0FFE1 /* parakeet.xcframework */; };
 /* End PBXBuildFile section */
 
@@ -52,7 +51,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				9539D98D2F4BA79E002AFCA6 /* WhisperKit in Frameworks */,
-				9539D98F2F4BA79E002AFCA6 /* whisperkit-cli in Frameworks */,
 				95FA4EE22F4BA79E00C0FFE2 /* parakeet.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -108,7 +106,6 @@
 			name = "local-whisper";
 			packageProductDependencies = (
 				9539D98C2F4BA79E002AFCA6 /* WhisperKit */,
-				9539D98E2F4BA79E002AFCA6 /* whisperkit-cli */,
 			);
 			productName = "local-whisper";
 			productReference = 955E1F152F49C2A100BCAAAE /* LocalWhisper.app */;
@@ -498,11 +495,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9539D98B2F4BA79E002AFCA6 /* XCRemoteSwiftPackageReference "WhisperKit" */;
 			productName = WhisperKit;
-		};
-		9539D98E2F4BA79E002AFCA6 /* whisperkit-cli */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9539D98B2F4BA79E002AFCA6 /* XCRemoteSwiftPackageReference "WhisperKit" */;
-			productName = "whisperkit-cli";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

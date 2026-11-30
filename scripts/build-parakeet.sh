@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-PARAKEET_REF="v0.5.0"
+PARAKEET_REF="v0.6.1"
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VENDOR="$REPO_ROOT/Vendor"
@@ -41,6 +41,8 @@ build_arch() {
         -DPARAKEET_BUILD_CLI=OFF \
         -DPARAKEET_BUILD_SERVER=OFF \
         -DPARAKEET_SHARED=OFF \
+        -DPARAKEET_WITH_CED=OFF \
+        -DPARAKEET_WITH_VOICEDETECT=OFF \
         -DBUILD_SHARED_LIBS=OFF \
         "$@"
     echo "==> Building $arch"

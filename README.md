@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14+">
-  <img src="https://img.shields.io/badge/Swift-5.9-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 5.9">
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Swift-6.0-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.0">
   <img src="https://img.shields.io/badge/SwiftUI-MenuBarExtra-007AFF?style=for-the-badge&logo=swift&logoColor=white" alt="SwiftUI">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License">
 </p>
@@ -25,7 +25,7 @@
 macOS already has dictation built in. In practice it wants the cloud, it fights global hotkeys, and it only really plays nice inside Apple's own apps. LocalWhisper is what I built instead.
 
 - Push-to-talk from any app. Hold the hotkey, speak, release, and the transcript lands at the cursor.
-- Pick the engine you want: OpenAI Whisper, Groq Whisper when you want it fast, or a fully local [WhisperKit](https://github.com/argmaxinc/WhisperKit) model that never touches the network.
+- Pick the engine you want: OpenAI Whisper, Groq Whisper when you want it fast, or a fully local model ([WhisperKit](https://github.com/argmaxinc/WhisperKit) or Nemotron streaming) that never touches the network.
 - Each app can carry its own profile (language, provider, prompt). LocalWhisper swaps to it when focus changes.
 - It lives in the menu bar, not the dock. Nothing leaves your machine unless you pick a cloud provider.
 
@@ -34,13 +34,13 @@ macOS already has dictation built in. In practice it wants the cloud, it fights 
 | | |
 |---|---|
 | **Push-to-talk hotkey** | Hold any key or chord to record. Release to transcribe. |
-| **Three providers** | OpenAI Whisper, Groq Whisper, or on-device WhisperKit. |
+| **Four engines** | OpenAI Whisper, Groq Whisper, on-device WhisperKit, or on-device Nemotron streaming with live transcription. |
 | **Per-app profiles** | Bind a language, provider, and custom prompt to each bundle ID. |
 | **Dynamic context** | Feeds the focused window title (and selected text) into the prompt so jargon, names, and identifiers survive the round trip. |
 | **Customizable HUD** | Floating overlay with waveform, timer, theme, and screen position. |
 | **Auto-paste** | Drops the transcript at the cursor. Optional Enter afterward for chat apps. |
 | **Audio hygiene** | Silence trim, minimum-duration filter, input-level boost, optional system-audio mute while recording. |
-| **Offline mode** | Local models (tiny → large-v3_turbo) download once, then run with the network off. |
+| **Offline mode** | Local models (Whisper tiny → large-v3, Nemotron Streaming 0.6B) download once, then run with the network off. |
 | **Statistics and history** | Running totals and recent transcripts, stored locally. |
 
 ## Installation
@@ -62,7 +62,7 @@ On first launch macOS will ask for two permissions: microphone access, so it can
 
 ### Build from source
 
-Requires Xcode 15+ on macOS 14+, plus `cmake` (`brew install cmake`) for the vendored ASR engine.
+Requires Xcode 16+ on macOS 15+, plus `cmake` (`brew install cmake`) for the vendored ASR engine.
 
 ```bash
 git clone https://github.com/aarondpn/local-whisper.git
@@ -84,7 +84,7 @@ xcodebuild -project local-whisper.xcodeproj \
 ## Getting started
 
 1. Open the menu-bar popover, then *Settings…* → *Shortcut*, and record any key or chord.
-2. Under *Settings… → API Keys*, paste an OpenAI or Groq key. Or, under *General*, download a local WhisperKit model instead.
+2. Under *Settings… → API Keys*, paste an OpenAI or Groq key. Or, under *General*, download a local model instead.
 3. In any app, hold the shortcut, speak, release. The transcript is pasted at the cursor.
 
 ## Providers

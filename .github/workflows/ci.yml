@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode_16.app
+
+      # The project has no shared scheme, so build the logic-test bundle by
+      # target and hand it to xctest directly. The bundle compiles its sources
+      # in (target membership) and needs neither the app nor parakeet.xcframework.
+      - name: Build test bundle
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project local-whisper.xcodeproj \
+            -target local-whisperTests \
+            -configuration Debug \
+            SYMROOT="$PWD/build" \
+            OBJROOT="$PWD/build/Intermediates" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Run tests
+        run: xcrun xctest build/Debug/local-whisperTests.xctest
+
+  build:
+    name: Build app
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode_16.app
+
+      - name: Read parakeet.cpp pin
+        id: parakeet
+        run: |
+          REF=$(grep -m1 '^PARAKEET_REF=' scripts/build-parakeet.sh | cut -d'"' -f2)
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
+
+      # Same key as the Release workflow: a cache saved from main is restored by
+      # tag builds, so releases skip the parakeet.cpp compile.
+      - name: Cache parakeet.xcframework
+        id: parakeet-cache
+        uses: actions/cache@v6
+        with:
+          path: Vendor/parakeet.xcframework
+          key: parakeet-${{ steps.parakeet.outputs.ref }}-${{ runner.os }}-${{ hashFiles('scripts/build-parakeet.sh') }}
+
+      - name: Build parakeet.xcframework
+        if: steps.parakeet-cache.outputs.cache-hit != 'true'
+        run: ./scripts/build-parakeet.sh
+
+      - name: Resolve Swift package dependencies
+        run: |
+          xcodebuild \
+            -project local-whisper.xcodeproj \
+            -resolvePackageDependencies
+
+      # Mirrors the Release workflow's build flags so a change that would break
+      # the universal release build fails here first.
+      - name: Build LocalWhisper.app (universal, ad-hoc signed)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project local-whisper.xcodeproj \
+            -target local-whisper \
+            -configuration Release \
+            SYMROOT="$PWD/build" \
+            OBJROOT="$PWD/build/Intermediates" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGNING_REQUIRED=YES \
+            CODE_SIGNING_ALLOWED=YES \
+            OTHER_CODE_SIGN_FLAGS="--timestamp=none" \
+            build
+          codesign --verify --deep --strict --verbose=2 build/Release/LocalWhisper.app
