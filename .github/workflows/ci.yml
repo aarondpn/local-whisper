@@ -1,9 +1,8 @@
 name: CI
 
+# No push trigger for main: pull_request already tests the merge result, and
+# macOS runners are slow to come by. Use workflow_dispatch to run it on demand.
 on:
-  push:
-    branches:
-      - main
   pull_request:
   workflow_dispatch:
 
@@ -69,9 +68,10 @@ jobs:
           REF=$(grep -m1 '^PARAKEET_REF=' scripts/build-parakeet.sh | cut -d'"' -f2)
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
 
-      # Same key as the Release workflow: a cache saved from main is restored by
-      # tag builds, so releases skip the parakeet.cpp compile. The Xcode version
-      # is part of the key so a toolchain bump rebuilds the static library.
+      # Speeds up repeated runs on the same pull request. Same key as the Release
+      # workflow, so a manual run on main also warms the cache for tag builds.
+      # The Xcode version is part of the key so a toolchain bump rebuilds the
+      # static library.
       - name: Cache parakeet.xcframework
         id: parakeet-cache
         uses: actions/cache@v6
