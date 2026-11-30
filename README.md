@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-15%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15+">
-  <img src="https://img.shields.io/badge/Swift-6.0-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.0">
+  <img src="https://img.shields.io/badge/Swift-6.2%2B-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.2+">
   <img src="https://img.shields.io/badge/SwiftUI-MenuBarExtra-007AFF?style=for-the-badge&logo=swift&logoColor=white" alt="SwiftUI">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="License">
 </p>
@@ -62,7 +62,7 @@ On first launch macOS will ask for two permissions: microphone access, so it can
 
 ### Build from source
 
-Requires Xcode 16+ on macOS 15+, plus `cmake` (`brew install cmake`) for the vendored ASR engine.
+Requires Xcode 26+, plus `cmake` (`brew install cmake`) for the vendored ASR engine.
 
 ```bash
 git clone https://github.com/aarondpn/local-whisper.git

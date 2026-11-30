@@ -1,14 +1,17 @@
 name: CI
 
+# No push trigger for main: pull_request already tests the merge result, and
+# macOS runners are slow to come by. Use workflow_dispatch to run it on demand.
 on:
-  push:
-    branches:
-      - main
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Keep in sync with the other workflow: both must build with the same toolchain.
+env:
+  XCODE_VERSION: "26.6"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,7 +20,7 @@ concurrency:
 jobs:
   test:
     name: Unit tests
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 20
 
     steps:
@@ -25,7 +28,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode_16.app
+        run: sudo xcode-select -switch "/Applications/Xcode_${XCODE_VERSION}.app"
 
       # The project has no shared scheme, so build the logic-test bundle by
       # target and hand it to xctest directly. The bundle compiles its sources
@@ -49,7 +52,7 @@ jobs:
 
   build:
     name: Build app
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
@@ -57,7 +60,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode_16.app
+        run: sudo xcode-select -switch "/Applications/Xcode_${XCODE_VERSION}.app"
 
       - name: Read parakeet.cpp pin
         id: parakeet
@@ -65,14 +68,16 @@ jobs:
           REF=$(grep -m1 '^PARAKEET_REF=' scripts/build-parakeet.sh | cut -d'"' -f2)
           echo "ref=${REF}" >> "$GITHUB_OUTPUT"
 
-      # Same key as the Release workflow: a cache saved from main is restored by
-      # tag builds, so releases skip the parakeet.cpp compile.
+      # Speeds up repeated runs on the same pull request. Same key as the Release
+      # workflow, so a manual run on main also warms the cache for tag builds.
+      # The Xcode version is part of the key so a toolchain bump rebuilds the
+      # static library.
       - name: Cache parakeet.xcframework
         id: parakeet-cache
         uses: actions/cache@v6
         with:
           path: Vendor/parakeet.xcframework
-          key: parakeet-${{ steps.parakeet.outputs.ref }}-${{ runner.os }}-${{ hashFiles('scripts/build-parakeet.sh') }}
+          key: parakeet-${{ steps.parakeet.outputs.ref }}-${{ runner.os }}-xcode${{ env.XCODE_VERSION }}-${{ hashFiles('scripts/build-parakeet.sh') }}
 
       - name: Build parakeet.xcframework
         if: steps.parakeet-cache.outputs.cache-hit != 'true'
